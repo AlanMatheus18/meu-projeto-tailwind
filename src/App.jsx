@@ -1,46 +1,56 @@
 import React, { useState } from 'react';
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell, PieChart, Pie } from 'recharts';
-import { Users, Target, Calendar, CheckCircle, FileText, TrendingUp, ChevronDown, ChevronUp } from 'lucide-react';
+import { Users, Target, CheckCircle, XCircle, TrendingUp, ChevronDown, ChevronUp } from 'lucide-react';
 
-// Dados extraídos do CSV fornecido pelo usuário
+// Dados extraídos do CSV fornecido pelo usuário (Dashboard leads (2) - Dashboard.csv)
 const salesFunnelData = [
-  { name: 'Leads Recebidos', value: 213, color: '#4A90E2' },
-  { name: 'Leads Qualificados', value: 58, color: '#50E3C2' },
-  { name: 'Reuniões Agendadas', value: 46, color: '#F5A623' },
-  { name: 'Reuniões Realizadas', value: 45, color: '#F8E71C' },
-  { name: 'Propostas Entregues', value: 33, color: '#BD10E0' },
-  { name: 'Negociação', value: 0, color: '#9013FE' },
-  { name: 'Propostas Fechadas', value: 0, color: '#D0021B' },
+  { name: 'Leads Recebidos', value: 244, color: '#4A90E2' },
+  { name: 'Leads Qualificados', value: 158, color: '#50E3C2' },
+  { name: 'Reuniões Agendadas', value: 87, color: '#F5A623' },
+  { name: 'Reuniões Realizadas', value: 59, color: '#F8E71C' },
+  { name: 'Propostas Entregues', value: 44, color: '#BD10E0' },
+  { name: 'Negociação', value: 36, color: '#9013FE' },
+  { name: 'Propostas Fechadas', value: 2, color: '#7ED321' },
+  { name: 'Cliente On Boarding', value: 2, color: '#417505' },
+];
+
+const outcomeData = [
+    { name: 'Propostas Fechadas', value: 2, color: '#7ED321' },
+    { name: 'Vendas Perdidas', value: 53, color: '#D0021B' },
 ];
 
 const monthlyRawData = [
-  { stage: 'Lead Partner Recebido', Mar: 18, Abr: 27, Mai: 41, Jun: 59, Jul: 68 },
-  { stage: 'Lead Partner Qualified', Mar: 4, Abr: 14, Mai: 14, Jun: 12, Jul: 14 },
-  { stage: 'Lead Reunião Agendada', Mar: 3, Abr: 8, Mai: 14, Jun: 11, Jul: 10 },
-  { stage: 'Lead Reunião Realizada', Mar: 3, Abr: 8, Mai: 14, Jun: 11, Jul: 9 },
-  { stage: 'Lead Proposta Entregue', Mar: 2, Abr: 8, Mai: 13, Jun: 3, Jul: 7 },
+  { stage: 'Lead Partner Recebido', Mar: 18, Abr: 30, Mai: 40, Jun: 57, Jul: 57, Ago: 41 },
+  { stage: 'Lead Partner Qualified', Mar: 4, Abr: 19, Mai: 26, Jun: 37, Jul: 41, Ago: 31 },
+  { stage: 'Lead Reunião Agendada', Mar: 4, Abr: 13, Mai: 21, Jun: 16, Jul: 23, Ago: 10 },
+  { stage: 'Lead Reunião Realizada', Mar: 3, Abr: 7, Mai: 15, Jun: 15, Jul: 11, Ago: 8 },
+  { stage: 'Lead Proposta Entregue', Mar: 3, Abr: 7, Mai: 14, Jun: 6, Jul: 9, Ago: 5 },
+  { stage: 'Negociação', Mar: 2, Abr: 7, Mai: 13, Jun: 5, Jul: 8, Ago: 1 },
+  { stage: 'Lead Proposta Fechada', Mar: 0, Abr: 0, Mai: 0, Jun: 1, Jul: 1, Ago: 0 },
+  { stage: 'Venda Perdida', Mar: 11, Abr: 6, Mai: 7, Jun: 11, Jul: 14, Ago: 4 },
 ];
 
-const months = ['Mar', 'Abr', 'Mai', 'Jun', 'Jul'];
+const months = ['Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago'];
 
 const monthlyChartData = months.map(month => ({
   name: month,
   'Leads Recebidos': monthlyRawData.find(d => d.stage === 'Lead Partner Recebido')[month],
-  'Leads Qualificados': monthlyRawData.find(d => d.stage === 'Lead Partner Qualified')[month],
-  'Propostas Entregues': monthlyRawData.find(d => d.stage === 'Lead Proposta Entregue')[month],
+  'Propostas Fechadas': monthlyRawData.find(d => d.stage === 'Lead Proposta Fechada')[month],
+  'Vendas Perdidas': monthlyRawData.find(d => d.stage === 'Venda Perdida')[month],
 }));
 
 const fullDataTable = [
-    { "Coluna 1": "Lead Partner Recebido", "Total": 213, "Mar": 18, "Abr": 27, "Mai": 41, "Jun": 59, "Jul": 68, "Ago": 0, "Set": 0, "Out": 0, "Nov": 0, "Dez": 0 },
-    { "Coluna 1": "Lead Partner Qualified", "Total": 58, "Mar": 4, "Abr": 14, "Mai": 14, "Jun": 12, "Jul": 14, "Ago": 0, "Set": 0, "Out": 0, "Nov": 0, "Dez": 0 },
-    { "Coluna 1": "Lead Reunião Agendada", "Total": 46, "Mar": 3, "Abr": 8, "Mai": 14, "Jun": 11, "Jul": 10, "Ago": 0, "Set": 0, "Out": 0, "Nov": 0, "Dez": 0 },
-    { "Coluna 1": "Lead Reunião Realizada", "Total": 45, "Mar": 3, "Abr": 8, "Mai": 14, "Jun": 11, "Jul": 9, "Ago": 0, "Set": 0, "Out": 0, "Nov": 0, "Dez": 0 },
-    { "Coluna 1": "Lead Proposta Entregue", "Total": 33, "Mar": 2, "Abr": 8, "Mai": 13, "Jun": 3, "Jul": 7, "Ago": 0, "Set": 0, "Out": 0, "Nov": 0, "Dez": 0 },
-    { "Coluna 1": "Negociação", "Total": 0, "Mar": 0, "Abr": 0, "Mai": 0, "Jun": 0, "Jul": 0, "Ago": 0, "Set": 0, "Out": 0, "Nov": 0, "Dez": 0 },
-    { "Coluna 1": "Lead Proposta Fechada", "Total": 0, "Mar": 0, "Abr": 0, "Mai": 0, "Jun": 0, "Jul": 0, "Ago": 0, "Set": 0, "Out": 0, "Nov": 0, "Dez": 0 },
-    { "Coluna 1": "Cliente On Boarding", "Total": 0, "Mar": 0, "Abr": 0, "Mai": 0, "Jun": 0, "Jul": 0, "Ago": 0, "Set": 0, "Out": 0, "Nov": 0, "Dez": 0 },
-    { "Coluna 1": "Cliente em Mensalidade", "Total": 0, "Mar": 0, "Abr": 0, "Mai": 0, "Jun": 0, "Jul": 0, "Ago": 0, "Set": 0, "Out": 0, "Nov": 0, "Dez": 0 },
-    { "Coluna 1": "Cliente Finish", "Total": 0, "Mar": 0, "Abr": 0, "Mai": 0, "Jun": 0, "Jul": 0, "Ago": 0, "Set": 0, "Out": 0, "Nov": 0, "Dez": 0 }
+    { "Etapas": "Lead Partner Recebido", "Total": 244, "Mar": 18, "Abr": 30, "Mai": 40, "Jun": 57, "Jul": 57, "Ago": 41, "Set": 0, "Out": 0, "Nov": 0, "Dez": 0 },
+    { "Etapas": "Lead Partner Qualified", "Total": 158, "Mar": 4, "Abr": 19, "Mai": 26, "Jun": 37, "Jul": 41, "Ago": 31, "Set": 0, "Out": 0, "Nov": 0, "Dez": 0 },
+    { "Etapas": "Lead Reunião Agendada", "Total": 87, "Mar": 4, "Abr": 13, "Mai": 21, "Jun": 16, "Jul": 23, "Ago": 10, "Set": 0, "Out": 0, "Nov": 0, "Dez": 0 },
+    { "Etapas": "Lead Reunião Realizada", "Total": 59, "Mar": 3, "Abr": 7, "Mai": 15, "Jun": 15, "Jul": 11, "Ago": 8, "Set": 0, "Out": 0, "Nov": 0, "Dez": 0 },
+    { "Etapas": "Lead Proposta Entregue", "Total": 44, "Mar": 3, "Abr": 7, "Mai": 14, "Jun": 6, "Jul": 9, "Ago": 5, "Set": 0, "Out": 0, "Nov": 0, "Dez": 0 },
+    { "Etapas": "Negociação", "Total": 36, "Mar": 2, "Abr": 7, "Mai": 13, "Jun": 5, "Jul": 8, "Ago": 1, "Set": 0, "Out": 0, "Nov": 0, "Dez": 0 },
+    { "Etapas": "Lead Proposta Fechada", "Total": 2, "Mar": 0, "Abr": 0, "Mai": 0, "Jun": 1, "Jul": 1, "Ago": 0, "Set": 0, "Out": 0, "Nov": 0, "Dez": 0 },
+    { "Etapas": "Cliente On Boarding", "Total": 2, "Mar": 0, "Abr": 0, "Mai": 0, "Jun": 1, "Jul": 1, "Ago": 0, "Set": 0, "Out": 0, "Nov": 0, "Dez": 0 },
+    { "Etapas": "Cliente em Mensalidade", "Total": 0, "Mar": 0, "Abr": 0, "Mai": 0, "Jun": 0, "Jul": 0, "Ago": 0, "Set": 0, "Out": 0, "Nov": 0, "Dez": 0 },
+    { "Etapas": "Cliente Finish", "Total": 0, "Mar": 0, "Abr": 0, "Mai": 0, "Jun": 0, "Jul": 0, "Ago": 0, "Set": 0, "Out": 0, "Nov": 0, "Dez": 0 },
+    { "Etapas": "Venda Perdida", "Total": 53, "Mar": 11, "Abr": 6, "Mai": 7, "Jun": 11, "Jul": 14, "Ago": 4, "Set": 0, "Out": 0, "Nov": 0, "Dez": 0 }
 ];
 
 
@@ -60,7 +70,6 @@ const KpiCard = ({ title, value, icon, color }) => (
 // Componente para a Tabela de Dados
 const DataTable = ({ isVisible }) => {
     if (!isVisible) return null;
-
     return (
         <div className="bg-white p-6 rounded-xl shadow-md mt-8">
             <h3 className="text-xl font-bold text-gray-800 mb-4">Dados Completos</h3>
@@ -97,19 +106,19 @@ const DataTable = ({ isVisible }) => {
 export default function App() {
   const [isTableVisible, setIsTableVisible] = useState(false);
   
-  const conversionRate = salesFunnelData[1].value / salesFunnelData[0].value;
+  const qualificationRate = salesFunnelData[0].value > 0 ? (salesFunnelData[1].value / salesFunnelData[0].value) : 0;
 
   const kpis = [
     { title: 'Leads Recebidos', value: salesFunnelData[0].value, icon: <Users className="h-6 w-6 text-blue-500" />, color: '#4A90E2' },
-    { title: 'Leads Qualificados', value: salesFunnelData[1].value, icon: <Target className="h-6 w-6 text-green-500" />, color: '#50E3C2' },
-    { title: 'Propostas Entregues', value: salesFunnelData[4].value, icon: <FileText className="h-6 w-6 text-purple-500" />, color: '#BD10E0' },
-    { title: 'Taxa de Qualificação', value: `${(conversionRate * 100).toFixed(1)}%`, icon: <TrendingUp className="h-6 w-6 text-yellow-500" />, color: '#F5A623' },
+    { title: 'Taxa de Qualificação', value: `${(qualificationRate * 100).toFixed(1)}%`, icon: <TrendingUp className="h-6 w-6 text-yellow-500" />, color: '#F5A623' },
+    { title: 'Propostas Fechadas', value: outcomeData[0].value, icon: <CheckCircle className="h-6 w-6 text-green-700" />, color: '#7ED321' },
+    { title: 'Vendas Perdidas', value: outcomeData[1].value, icon: <XCircle className="h-6 w-6 text-red-500" />, color: '#D0021B' },
   ];
 
   const funnelWithConversion = salesFunnelData.map((entry, index) => {
-    const previousValue = index > 0 ? salesFunnelData[index - 1].value : salesFunnelData[0].value;
-    const conversion = previousValue > 0 ? (entry.value / previousValue * 100).toFixed(1) : 0;
-    return { ...entry, conversion: `${conversion}%` };
+    const initialValue = salesFunnelData[0].value;
+    const conversionFromStart = initialValue > 0 ? (entry.value / initialValue * 100).toFixed(1) : 0;
+    return { ...entry, conversion: `${conversionFromStart}%` };
   });
 
   return (
@@ -117,7 +126,7 @@ export default function App() {
       <div className="max-w-7xl mx-auto">
         <header className="mb-8">
           <h1 className="text-3xl font-bold text-gray-800">Dashboard de Vendas</h1>
-          <p className="text-gray-500 mt-1">Análise de performance de leads de Março a Julho.</p>
+          <p className="text-gray-500 mt-1">Análise de performance de leads de Março a Agosto.</p>
         </header>
 
         {/* Seção de KPIs */}
@@ -128,10 +137,10 @@ export default function App() {
         </div>
 
         {/* Seção de Gráficos */}
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 mt-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-8">
           
           {/* Gráfico de Funil */}
-          <div className="lg:col-span-3 bg-white p-6 rounded-xl shadow-md">
+          <div className="lg:col-span-2 bg-white p-6 rounded-xl shadow-md">
             <h3 className="text-xl font-bold text-gray-800 mb-4">Funil de Vendas</h3>
             <ResponsiveContainer width="100%" height={400}>
               <BarChart
@@ -143,10 +152,9 @@ export default function App() {
                 <XAxis type="number" />
                 <YAxis dataKey="name" type="category" width={150} tick={{ fontSize: 12 }} />
                 <Tooltip
-                  formatter={(value, name, props) => [`${value} (${props.payload.conversion})`, 'Valor']}
+                  formatter={(value, name, props) => [`${value} Leads (${props.payload.conversion} do total)`, 'Valor']}
                   wrapperStyle={{ backgroundColor: '#fff', border: '1px solid #ccc', padding: '10px', borderRadius: '5px' }}
                 />
-                <Legend formatter={(value, entry) => <span className="text-gray-600">{value}</span>}/>
                 <Bar dataKey="value" name="Leads" barSize={35}>
                   {funnelWithConversion.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={entry.color} />
@@ -156,8 +164,23 @@ export default function App() {
             </ResponsiveContainer>
           </div>
 
+          {/* Desfecho das Propostas */}
+          <div className="lg:col-span-1 bg-white p-6 rounded-xl shadow-md flex flex-col">
+             <h3 className="text-xl font-bold text-gray-800 mb-4">Desfecho das Propostas</h3>
+             <ResponsiveContainer width="100%" height={400}>
+                <PieChart>
+                    <Pie data={outcomeData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={100} labelLine={false}
+                         label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}>
+                        {outcomeData.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
+                    </Pie>
+                    <Tooltip formatter={(value) => [`${value} propostas`, 'Quantidade']}/>
+                    <Legend />
+                </PieChart>
+             </ResponsiveContainer>
+          </div>
+
           {/* Gráfico de Desempenho Mensal */}
-          <div className="lg:col-span-2 bg-white p-6 rounded-xl shadow-md">
+          <div className="lg:col-span-3 bg-white p-6 rounded-xl shadow-md mt-8">
             <h3 className="text-xl font-bold text-gray-800 mb-4">Desempenho Mensal</h3>
             <ResponsiveContainer width="100%" height={400}>
               <LineChart
@@ -170,7 +193,8 @@ export default function App() {
                 <Tooltip wrapperStyle={{ backgroundColor: '#fff', border: '1px solid #ccc', padding: '10px', borderRadius: '5px' }}/>
                 <Legend />
                 <Line type="monotone" dataKey="Leads Recebidos" stroke="#4A90E2" strokeWidth={2} activeDot={{ r: 8 }} />
-                <Line type="monotone" dataKey="Leads Qualificados" stroke="#50E3C2" strokeWidth={2} />
+                <Line type="monotone" dataKey="Propostas Fechadas" stroke="#7ED321" strokeWidth={2} />
+                <Line type="monotone" dataKey="Vendas Perdidas" stroke="#D0021B" strokeWidth={2} />
               </LineChart>
             </ResponsiveContainer>
           </div>
